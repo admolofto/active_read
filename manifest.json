@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Active Read Coach",
+  "version": "0.1.0",
+  "description": "Inject AI-generated multiple choice checks between passages to improve retention.",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Active Read Coach",
+    "default_popup": "src/ui/popup/popup.html"
+  },
+  "options_page": "src/ui/options/options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/content-script.js"],
+      "css": ["src/styles/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

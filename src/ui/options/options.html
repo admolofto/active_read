@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Active Read Coach Settings</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(circle at 10% 10%, #f0f8ff 0%, #ffffff 60%);
+        color: #193a60;
+      }
+      .layout {
+        max-width: 760px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #fff;
+        border: 1px solid #dbeafb;
+        border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(19, 60, 104, 0.12);
+      }
+      h1 {
+        margin-top: 0;
+      }
+      h2 {
+        font-size: 16px;
+        margin-top: 24px;
+        margin-bottom: 12px;
+        color: #0d68c4;
+        border-bottom: 2px solid #e2eefc;
+        padding-bottom: 8px;
+      }
+      .field {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      .field-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .field-checkbox input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0;
+        accent-color: #0d68c4;
+        cursor: pointer;
+      }
+      .field-checkbox label {
+        margin-bottom: 0;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      select,
+      input {
+        width: 100%;
+        border: 1px solid #b7d1ee;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .field-row .field {
+        margin-bottom: 0;
+      }
+      .hint {
+        font-size: 12px;
+        color: #4a6f98;
+        margin-top: 6px;
+      }
+      .provider-config {
+        display: none;
+        padding: 12px;
+        background: #f8fcff;
+        border-left: 3px solid #0d68c4;
+        border-radius: 6px;
+        margin-top: 8px;
+      }
+      .provider-config.active {
+        display: block;
+      }
+      .actions {
+        margin-top: 24px;
+        display: flex;
+        gap: 10px;
+      }
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .save {
+        background: #0d68c4;
+        color: #fff;
+      }
+      .reset {
+        background: #e2eefc;
+        color: #1f4977;
+      }
+      .danger {
+        background: #ffe2e2;
+        color: #b71c1c;
+      }
+      .test {
+        background: #47b881;
+        color: #fff;
+        flex: 0 0 auto;
+      }
+      .test:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      #status {
+        margin-top: 12px;
+        color: #2f5f8f;
+        padding: 8px;
+        border-radius: 6px;
+      }
+      #status.error {
+        background: #ffe2e2;
+        color: #d32f2f;
+      }
+      #status.success {
+        background: #e2ffe2;
+        color: #1b5e20;
+      }
+      .test-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="layout">
+      <h1>Active Read Coach Settings</h1>
+      <div class="field">
+        <label for="provider">AI provider mode</label>
+        <select id="provider">
+          <option value="mock">Mock (no external calls)</option>
+          <option value="local">Local Ollama</option>
+          <option value="backend">Cloud backend (coming next)</option>
+          <option value="api-key">User API key (coming next)</option>
+        </select>
+      </div>
+
+      <div id="local-config" class="provider-config">
+        <h2>Local Ollama Configuration</h2>
+        <div class="field">
+          <label for="ollamaHost">Ollama Host</label>
+          <input id="ollamaHost" type="text" placeholder="localhost" />
+          <div class="hint">IP address or hostname where Ollama is running</div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ollamaPort">Port</label>
+            <input id="ollamaPort" type="number" min="1" max="65535" placeholder="11434" />
+          </div>
+          <div class="field">
+            <label for="ollamaModel">Model Name</label>
+            <input id="ollamaModel" type="text" placeholder="llama2" />
+            <div class="hint">e.g., llama2, mistral, neural-chat</div>
+          </div>
+        </div>
+        <div class="test-actions">
+          <button class="test" id="testOllama">Test Connection</button>
+        </div>
+        <div id="testStatus"></div>
+      </div>
+
+      <div class="field">
+        <label for="questionsPerChunk">Question density</label>
+        <select id="questionsPerChunk">
+          <option value="adaptive">Adaptive based on passage complexity</option>
+          <option value="1">1 question per chunk</option>
+          <option value="2">2 questions per chunk</option>
+          <option value="3">3 questions per chunk</option>
+        </select>
+        <div class="hint">Adaptive mode increases questions for denser passages.</div>
+      </div>
+      <div class="field">
+        <label for="checkpointPlacementMode">Checkpoint placement mode</label>
+        <select id="checkpointPlacementMode">
+          <option value="fixed">Fixed spacing (recommended)</option>
+          <option value="ai">AI decides important checkpoints</option>
+        </select>
+        <div class="hint">Checkpoints can appear before headers, but never directly under a header.</div>
+      </div>
+      <div class="field" id="fixedFrequencyField">
+        <label for="fixedCheckpointFrequency">Fixed spacing</label>
+        <select id="fixedCheckpointFrequency">
+          <option value="1">Every eligible chunk</option>
+          <option value="2">Every 2 eligible chunks</option>
+          <option value="3">Every 3 eligible chunks</option>
+        </select>
+      </div>
+      <div class="field" id="aiFrequencyField">
+        <label for="aiCheckpointFrequency">AI checkpoint frequency</label>
+        <select id="aiCheckpointFrequency">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <div class="hint">Controls target checkpoint density when AI mode is enabled.</div>
+      </div>
+      <div class="field">
+        <label for="retriesBeforeReveal">Retries before reveal fallback</label>
+        <input id="retriesBeforeReveal" type="number" min="1" max="10" step="1" />
+        <div class="hint">Current flow requires correct answers, but this value is saved now for the next iteration.</div>
+      </div>
+      <div class="field-checkbox">
+        <input id="autoGenerateOnLoad" type="checkbox" />
+        <label for="autoGenerateOnLoad">Auto-generate questions on page load</label>
+      </div>
+      <div class="hint" style="margin-top: -10px; margin-bottom: 16px;">Pre-fetch quiz questions in the background so they're ready instantly when you click "Start Questions".</div>
+      <h2>Progress Data</h2>
+      <p class="hint">Completed checkpoints and answer history are saved per page. Use this to clear that data and get fresh questions.</p>
+      <div class="actions" style="margin-top: 8px;">
+        <button class="danger" id="clearProgress">Clear All Progress</button>
+      </div>
+      <div id="clearStatus"></div>
+      <div class="actions">
+        <button class="save" id="save">Save</button>
+        <button class="reset" id="reset">Reset Defaults</button>
+      </div>
+      <div id="status"></div>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
